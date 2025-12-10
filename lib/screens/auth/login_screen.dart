@@ -38,9 +38,30 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Login Gagal: $error")),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white), 
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    "Login Gagal: Email atau Password salah", 
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red, 
+            behavior: SnackBarBehavior.floating, 
+            margin: const EdgeInsets.all(16), 
+            duration: const Duration(seconds: 3),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10), 
+            ),
+          ),
         );
       }
+      // -------------------------------
     }
   }
 
@@ -50,7 +71,6 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       const webClientId = '633313929106-510msp7beekshtl2q70vvqt3ebeq7hk8.apps.googleusercontent.com';
 
-      // 1. Panggil Jendela Login Google
       final GoogleSignIn googleSignIn = GoogleSignIn(
         serverClientId: webClientId, 
       );
@@ -58,22 +78,18 @@ class _LoginScreenState extends State<LoginScreen> {
       final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
       
       if (googleUser == null) {
-        // User membatalkan login (klik tombol back)
         setState(() => _isLoading = false);
         return; 
       }
 
-      // 2. Ambil Token Autentikasi dari Google
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
 
-      // 3. Kirim Token ke Supabase untuk Login
       final AuthResponse response = await Supabase.instance.client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: googleAuth.idToken ?? '',
         accessToken: googleAuth.accessToken,
       );
 
-      // 4. Sukses! Masuk ke MainScreen
       if (mounted) {
          Navigator.pushReplacement(
           context,

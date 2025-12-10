@@ -7,6 +7,7 @@ import '../../services/resep_service.dart';
 import '../upload/edit_resep_screen.dart';
 import '../main_screen.dart';
 import '../../models/comment_model.dart'; 
+import '../profile/public_profile_screen.dart'; 
 
 class DetailResepScreen extends StatefulWidget {
   final ResepModel resep;
@@ -51,7 +52,7 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
     _fetchComments(); 
   }
 
-  // --- 1. FUNGSI AMBIL DATA ---
+  // FUNGSI AMBIL DATA 
   void _fetchAuthorData() async {
     try {
       final data = await Supabase.instance.client
@@ -98,7 +99,7 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
     }
   }
 
-  // --- FUNGSI AKSI ---
+  // FUNGSI AKSI 
   
   void _toggleLike() async { 
     setState(() { _isLiked = !_isLiked; _isLiked ? _likeCount++ : _likeCount--; }); 
@@ -171,7 +172,7 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
     return "Baru saja";
   }
 
-  // --- WIDGET BUILDER ---
+  // WIDGET BUILDER
   Widget _buildCommentItem(CommentModel comment) {
     return FutureBuilder(
       future: Supabase.instance.client.from('profiles').select().eq('id', comment.userId).single(),
@@ -185,11 +186,16 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
 
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(
-            radius: 18,
-            backgroundColor: Colors.grey[200],
-            backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-            child: avatarUrl == null ? const Icon(Icons.person, size: 18, color: Colors.grey) : null,
+          leading: GestureDetector(
+            onTap: () {
+               Navigator.push(context, MaterialPageRoute(builder: (c) => PublicProfileScreen(userId: comment.userId)));
+            },
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: Colors.grey[200],
+              backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+              child: avatarUrl == null ? const Icon(Icons.person, size: 18, color: Colors.grey) : null,
+            ),
           ),
           title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           subtitle: Text(comment.content),
@@ -197,7 +203,6 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
             ? IconButton(
                 icon: const Icon(Icons.delete, size: 16, color: Colors.grey),
                 onPressed: () {
-                  // TAMPILKAN DIALOG KONFIRMASI
                   showDialog(
                     context: context,
                     builder: (ctx) => AlertDialog(
@@ -211,10 +216,8 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
                         TextButton(
                           onPressed: () async {
                             Navigator.pop(ctx); 
-
                             await _resepService.deleteComment(comment.id);
                             _fetchComments(); 
-                            
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text("Komentar dihapus."))
@@ -254,8 +257,8 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
                   margin: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), shape: BoxShape.circle),
                   child: IconButton(icon: const Icon(Icons.edit, color: Colors.blue), onPressed: () async {
-                     final result = await Navigator.push(context, MaterialPageRoute(builder: (ctx) => EditResepScreen(resep: _resep)));
-                     if (result == true) await _refreshPage();
+                      final result = await Navigator.push(context, MaterialPageRoute(builder: (ctx) => EditResepScreen(resep: _resep)));
+                      if (result == true) await _refreshPage();
                   }),
                 ),
                 const SizedBox(width: 8),
@@ -314,33 +317,55 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
 
                         const SizedBox(height: 20),
 
+                        //  BAGIAN PROFIL & TOMBOL INTERAKTIF 
                         Row(
                           children: [
-                            CircleAvatar(
-                              radius: 22,
-                              backgroundColor: Colors.pinkAccent,
-                              backgroundImage: _authorProfile?.avatarUrl != null 
-                                ? NetworkImage(_authorProfile!.avatarUrl!) 
-                                : null,
-                              child: _authorProfile?.avatarUrl == null 
-                                ? const Icon(Icons.person, color: Colors.white) 
-                                : null,
-                            ),
-                            const SizedBox(width: 12),
+                            // BAGIAN PROFIL 
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _isLoadingAuthor 
-                                    ? Container(width: 100, height: 10, color: Colors.grey[200]) 
-                                    : Text(
-                                        _authorProfile?.fullName ?? "Chef Anonim", 
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => PublicProfileScreen(userId: _resep.userId),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 22,
+                                      backgroundColor: Colors.pinkAccent,
+                                      backgroundImage: _authorProfile?.avatarUrl != null 
+                                        ? NetworkImage(_authorProfile!.avatarUrl!) 
+                                        : null,
+                                      child: _authorProfile?.avatarUrl == null 
+                                        ? const Icon(Icons.person, color: Colors.white) 
+                                        : null,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          _isLoadingAuthor 
+                                            ? Container(width: 100, height: 10, color: Colors.grey[200]) 
+                                            : Text(
+                                                _authorProfile?.fullName ?? "Chef Anonim", 
+                                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                          const Text("Lihat Profil", style: TextStyle(fontSize: 12, color: Colors.blueGrey)), // Penanda visual
+                                        ],
                                       ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             
+                            // TOMBOL LIKE & BOOKMARK
+                            const SizedBox(width: 8),
                             Row(
                               children: [
                                 GestureDetector(
@@ -407,7 +432,7 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
                           child: Text("Komentar", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                         ),
 
-                        // --- LIST KOMENTAR ---
+                        //  LIST KOMENTAR
                         _isLoadingComments
                             ? const Center(child: CircularProgressIndicator())
                             : _comments.isEmpty
@@ -435,7 +460,7 @@ class _DetailResepScreenState extends State<DetailResepScreen> {
         ],
       ),
       
-      // --- INPUT KOMENTAR DI BAWAH ---
+      //  INPUT KOMENTAR DI BAWAH 
       bottomSheet: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(

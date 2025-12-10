@@ -128,7 +128,7 @@ class ResepService {
     }
   }
 
-  // --- FITUR LIKE ---
+  // FITUR LIKE
 
   Future<int> getLikeCount(int resepId) async {
     try {
@@ -184,7 +184,7 @@ class ResepService {
     }
   }
 
-  // --- FITUR POPULER ---
+  //  FITUR POPULER
   Future<List<ResepModel>> getPopularResep() async {
     try {
       final response = await _supabase.from('resep').select().order('created_at', ascending: false);
@@ -213,7 +213,7 @@ class ResepService {
     }
   }
 
-  // --- FITUR KOMENTAR ---
+  // FITUR KOMENTAR
 
   Future<List<CommentModel>> getComments(int resepId) async {
     try {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../models/resep_model.dart';
 import '../../models/profile_model.dart'; 
 import '../../services/profile_service.dart'; 
@@ -27,7 +28,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _fetchProfileData();
   }
 
-  //  Data Profil dari Database
+  // Data Profil dari Database
   Future<void> _fetchProfileData() async {
     final profile = await _profileService.getProfile();
     if (mounted) {
@@ -53,7 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return data.map((json) => ResepModel.fromJson(json)).toList();
   }
 
-  // Fungsi Logout
+  //  FUNGSI LOGOUT
   void _logout() async {
     final confirm = await showDialog(
       context: context,
@@ -68,9 +69,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (confirm == true) {
+      // Logout dari Google 
+      try {
+        await GoogleSignIn().signOut();
+      } catch (e) {
+      }
+
+      // Logout dari Supabase
       await Supabase.instance.client.auth.signOut();
+      
       if (mounted) {
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (ctx) => const LoginScreen()));
+        // Kembali ke Login dan hapus riwayat navigasi
+        Navigator.pushAndRemoveUntil(
+          context, 
+          MaterialPageRoute(builder: (ctx) => const LoginScreen()),
+          (route) => false 
+        );
       }
     }
   }
@@ -85,7 +99,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         actions: [
-      
           IconButton(
             onPressed: _logout,
             icon: const Icon(Icons.logout, color: Colors.red),
@@ -100,11 +113,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // --- BAGIAN HEADER PROFIL ---
+                  // BAGIAN HEADER PROFIL
                   Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                      
                       CircleAvatar(
                         radius: 50,
                         backgroundColor: Colors.grey[200],
@@ -115,17 +127,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? const Icon(Icons.person, size: 50, color: Colors.grey)
                             : null,
                       ),
-                  
+                      
+                      // Tombol Edit Profil
                       GestureDetector(
                         onTap: () async {
-                      
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(builder: (ctx) => EditProfileScreen(currentProfile: _myProfile)),
                           );
                           
                           if (result == true) {
-                            _fetchProfileData();
+                            _fetchProfileData(); 
                           }
                         },
                         child: Container(
@@ -143,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   
                   const SizedBox(height: 16),
                   
-                  // Nama Pengguna
+                  // Nama Pengguna & Email
                   Text(
                     _myProfile?.fullName ?? "User Baru",
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -157,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(),
                   const SizedBox(height: 10),
 
-                  // --- BAGIAN DAFTAR RESEP ---
+                  //  BAGIAN DAFTAR RESEP
                   const Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -204,10 +216,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         itemBuilder: (context, index) {
                           final resep = myResepList[index];
                           
-                          
                           return GestureDetector(
                             onTap: () async {
-  
                               final result = await Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -218,9 +228,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               );
                               
-                  
                               if (result == true) {
-                                setState(() {});
+                                setState(() {}); 
                               }
                             },
                             child: Container(

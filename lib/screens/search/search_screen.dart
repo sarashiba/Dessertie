@@ -87,7 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  // --- TAMPILAN HASIL PENCARIAN  ---
+  //  TAMPILAN HASIL PENCARIAN
   Widget _buildSearchResults() {
     if (_searchResults.isEmpty) {
       return Center(
@@ -123,7 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  // --- TAMPILAN KATEGORI  ---
+  // TAMPILAN KATEGORI
   Widget _buildKategoriGrid() {
     return FutureBuilder<List<KategoriModel>>(
       future: _getAllKategori(),

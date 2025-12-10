@@ -41,15 +41,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // Fungsi Simpan
   void _saveProfile() async {
-    if (_nameController.text.isEmpty) {
+    if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Nama tidak boleh kosong")));
       return;
     }
 
     setState(() => _isLoading = true);
 
+    FocusScope.of(context).unfocus();
+
     String? finalAvatarUrl = widget.currentProfile?.avatarUrl;
 
+    // Jika user upload foto baru
     if (_newImageFile != null) {
       final url = await _profileService.uploadAvatar(_newImageFile!);
       if (url != null) {
@@ -59,15 +62,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     // Simpan data profil ke database
     final success = await _profileService.updateProfile(
-      fullName: _nameController.text,
+      fullName: _nameController.text.trim(),
       avatarUrl: finalAvatarUrl,
     );
 
     setState(() => _isLoading = false);
 
     if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profil berhasil disimpan! ✨")));
       Navigator.pop(context, true); 
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profil berhasil disimpan!")));
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Gagal menyimpan profil")));
     }
@@ -76,11 +79,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Edit Profil")),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text("Edit Profil"),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
+        titleTextStyle: const TextStyle(color: Colors.black, fontSize: 20, fontWeight: FontWeight.bold),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
+            //  FOTO PROFIL 
             GestureDetector(
               onTap: _pickImage,
               child: Stack(
@@ -88,7 +99,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 children: [
                   CircleAvatar(
                     radius: 60,
-                    backgroundColor: Colors.grey[300],
+                    backgroundColor: Colors.grey[200],
                     backgroundImage: _newImageFile != null
                         ? FileImage(_newImageFile!) as ImageProvider 
                         : (widget.currentProfile?.avatarUrl != null
@@ -99,7 +110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : null,
                   ),
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
                       color: Colors.pinkAccent,
                       shape: BoxShape.circle,
@@ -109,31 +120,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 10),
+            const Text("Ketuk foto untuk mengubah", style: TextStyle(color: Colors.grey, fontSize: 12)),
+            
             const SizedBox(height: 30),
 
-            // FORM NAMA
+            //  FORM NAMA
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: "Nama Lengkap",
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person_outline),
+                hintText: "Masukkan nama panggilanmu",
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                prefixIcon: const Icon(Icons.person_outline),
+                filled: true,
+                fillColor: Colors.grey[50],
               ),
             ),
             const SizedBox(height: 30),
 
-            // TOMBOL SIMPAN
+            //  TOMBOL SIMPAN 
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _saveProfile,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pinkAccent,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 2,
                 ),
                 child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("SIMPAN PROFIL", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : const Text("SIMPAN PERUBAHAN", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ),
           ],
